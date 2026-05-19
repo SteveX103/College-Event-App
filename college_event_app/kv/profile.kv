@@ -1,0 +1,228 @@
+#:kivy 2.0
+
+<ProfileScreen>:
+    name: "profile"
+
+    canvas.before:
+        Color:
+            rgba: 0.071, 0.071, 0.071, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+    BoxLayout:
+        orientation: "vertical"
+
+        MDTopAppBar:
+            title: "My Profile"
+            md_bg_color: 0.071, 0.071, 0.071, 1
+            specific_text_color: 1, 1, 1, 1
+            elevation: 0
+            right_action_items: [["logout", lambda x: root.do_logout()]]
+            left_action_items: [["arrow-left", lambda x: root.go_back()]]
+
+        ScrollView:
+            do_scroll_x: False
+            bar_width: 0
+
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                padding: ["20dp", "24dp", "20dp", "40dp"]
+                spacing: "20dp"
+
+                # Avatar + Name card
+                MDCard:
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: "200dp"
+                    md_bg_color: 0.145, 0.145, 0.145, 1
+                    radius: [20]
+                    elevation: 6
+                    padding: "24dp"
+                    spacing: "12dp"
+
+                    RelativeLayout:
+                        size_hint_y: None
+                        height: "90dp"
+
+                        # Avatar circle
+                        Widget:
+                            id: avatar_widget
+                            size_hint: None, None
+                            size: "80dp", "80dp"
+                            pos_hint: {"center_x": 0.5, "center_y": 0.5}
+                            canvas:
+                                Color:
+                                    rgba: 1, 0.42, 0, 1
+                                Ellipse:
+                                    pos: self.pos
+                                    size: self.size
+
+                        MDLabel:
+                            id: avatar_initials
+                            text: "?"
+                            halign: "center"
+                            valign: "middle"
+                            font_style: "H5"
+                            bold: True
+                            theme_text_color: "Custom"
+                            text_color: 1, 1, 1, 1
+                            pos_hint: {"center_x": 0.5, "center_y": 0.5}
+                            size_hint: None, None
+                            size: "80dp", "80dp"
+
+                    MDLabel:
+                        id: profile_name
+                        text: "Loading..."
+                        halign: "center"
+                        font_style: "H6"
+                        bold: True
+                        theme_text_color: "Custom"
+                        text_color: 1, 1, 1, 1
+                        size_hint_y: None
+                        height: self.texture_size[1]
+
+                    MDLabel:
+                        id: profile_email
+                        text: ""
+                        halign: "center"
+                        font_style: "Caption"
+                        theme_text_color: "Custom"
+                        text_color: 1, 0.42, 0, 1
+                        size_hint_y: None
+                        height: self.texture_size[1]
+
+                # Info card
+                MDCard:
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: self.minimum_height
+                    md_bg_color: 0.145, 0.145, 0.145, 1
+                    radius: [16]
+                    elevation: 3
+                    padding: "20dp"
+                    spacing: "14dp"
+
+                    MDLabel:
+                        text: "Account Information"
+                        font_style: "Subtitle2"
+                        bold: True
+                        theme_text_color: "Custom"
+                        text_color: 1, 0.42, 0, 1
+                        size_hint_y: None
+                        height: self.texture_size[1]
+
+                    # Editable name
+                    MDTextField:
+                        id: edit_name
+                        hint_text: "Full Name"
+                        icon_right: "pencil"
+                        mode: "rectangle"
+                        line_color_focus: app.theme_cls.primary_color
+                        text_color_normal: 1, 1, 1, 1
+                        text_color_focus: 1, 1, 1, 1
+                        hint_text_color_normal: 0.5, 0.5, 0.5, 1
+                        hint_text_color_focus: app.theme_cls.primary_color
+                        fill_color_normal: 0.18, 0.18, 0.18, 1
+                        fill_color_focus: 0.2, 0.2, 0.2, 1
+                        radius: [10,]
+
+                    # Email (read-only)
+                    MDTextField:
+                        id: edit_email
+                        hint_text: "Email"
+                        icon_right: "email-lock"
+                        mode: "rectangle"
+                        readonly: True
+                        text_color_normal: 0.6, 0.6, 0.6, 1
+                        fill_color_normal: 0.1, 0.1, 0.1, 1
+                        radius: [10,]
+
+                    # Editable phone
+                    MDTextField:
+                        id: edit_phone
+                        hint_text: "Phone Number"
+                        icon_right: "pencil"
+                        mode: "rectangle"
+                        line_color_focus: app.theme_cls.primary_color
+                        text_color_normal: 1, 1, 1, 1
+                        text_color_focus: 1, 1, 1, 1
+                        hint_text_color_normal: 0.5, 0.5, 0.5, 1
+                        hint_text_color_focus: app.theme_cls.primary_color
+                        fill_color_normal: 0.18, 0.18, 0.18, 1
+                        fill_color_focus: 0.2, 0.2, 0.2, 1
+                        radius: [10,]
+                        input_type: "number"
+
+                    MDRaisedButton:
+                        text: "SAVE CHANGES"
+                        md_bg_color: app.theme_cls.primary_color
+                        text_color: 1, 1, 1, 1
+                        elevation: 4
+                        size_hint_x: 1
+                        size_hint_y: None
+                        height: "46dp"
+                        radius: [23]
+                        on_release: root.save_profile()
+
+                # My Registered Events
+                MDLabel:
+                    text: "My Registered Events"
+                    font_style: "H6"
+                    bold: True
+                    theme_text_color: "Custom"
+                    text_color: 1, 1, 1, 1
+                    size_hint_y: None
+                    height: self.texture_size[1]
+
+                # Registered events list
+                BoxLayout:
+                    id: reg_events_container
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: self.minimum_height
+                    spacing: "12dp"
+
+                # Empty registered events state
+                BoxLayout:
+                    id: no_reg_box
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: "0dp"
+                    opacity: 0
+                    spacing: "8dp"
+
+                    MDIcon:
+                        icon: "ticket-outline"
+                        halign: "center"
+                        theme_text_color: "Custom"
+                        text_color: 0.3, 0.3, 0.3, 1
+                        font_size: "48sp"
+
+                    MDLabel:
+                        text: "No registered events yet"
+                        halign: "center"
+                        theme_text_color: "Custom"
+                        text_color: 0.5, 0.5, 0.5, 1
+                        font_style: "Body2"
+
+                    MDFlatButton:
+                        text: "Browse Events"
+                        theme_text_color: "Custom"
+                        text_color: app.theme_cls.primary_color
+                        pos_hint: {"center_x": 0.5}
+                        on_release: root.go_to_home()
+
+                # Logout button
+                MDRaisedButton:
+                    text: "LOGOUT"
+                    md_bg_color: 0.2, 0.2, 0.2, 1
+                    text_color: 0.81, 0.40, 0.46, 1
+                    elevation: 2
+                    size_hint_x: 1
+                    size_hint_y: None
+                    height: "46dp"
+                    radius: [23]
+                    on_release: root.do_logout()

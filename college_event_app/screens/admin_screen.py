@@ -1,0 +1,326 @@
+# =============================================================================
+# screens/admin_screen.py — Admin CRUD panel for events
+# =============================================================================
+
+from kivy.uix.screenmanager import Screen
+from kivy.uix.boxlayout import BoxLayout
+from kivy.clock import Clock
+from kivy.animation import Animation
+from kivymd.uix.card import MDCard
+from kivymd.uix.label import MDLabel
+from kivymd.uix.button import MDRaisedButton, MDFlatButton, MDIconButton
+from kivymd.uix.dialog import MDDialog
+from kivymd.uix.textfield import MDTextField
+from kivymd.uix.boxlayout import MDBoxLayout
+
+import services.event_service as event_svc
+import services.auth_service as auth
+from database import db_manager
+from components.custom_widgets import show_success_snackbar, show_error_snackbar
+
+
+class AdminScreen(Screen):
+
+    _add_dialog: MDDialog = None
+    _edit_dialog: MDDialog = None
+    _editing_event_id: int = None
+
+    def on_enter(self):
+        if not auth.is_admin():
+            self.manager.current = "home"
+            return
+        self.load_admin_data()
+
+    def load_admin_data(self):
+        events = event_svc.get_all_events()
+        regs = event_svc.get_all_registrations()
+        users_count = len(db_manager.get_connection().execute("SELECT id FROM users").fetchall())
+
+        self.ids.stat_events.text = str(len(events))
+        self.ids.stat_registrations.text = str(len(regs))
+        self.ids.stat_users.text = str(users_count)
+
+        self._render_events(events)
+
+    def _render_events(self, events: list):
+        container = self.ids.admin_events_list
+        container.clear_widgets()
+
+        for i, ev in enumerate(events):
+            card = self._make_event_row(ev)
+            card.opacity = 0
+            container.add_widget(card)
+            Clock.schedule_once(
+                lambda dt, c=card: Animation(opacity=1, duration=0.25).start(c),
+                i * 0.05,
+            )
+
+    def _make_event_row(self, ev: dict) -> MDCard:
+        card = MDCard(
+            orientation="vertical",
+            size_hint_y=None,
+            height="110dp",
+            md_bg_color=[0.145, 0.145, 0.145, 1],
+            radius=[12],
+            elevation=3,
+            padding=["16dp", "12dp"],
+            spacing="4dp",
+        )
+
+        # Title row
+        top_row = BoxLayout(orientation="horizontal", size_hint_y=None, height="32dp")
+        title_lbl = MDLabel(
+            text=ev["title"],
+            font_style="Subtitle1",
+            bold=True,
+            theme_text_color="Custom",
+            text_color=[1, 1, 1, 1],
+            shorten=True,
+            shorten_from="right",
+        )
+        top_row.add_widget(title_lbl)
+        card.add_widget(top_row)
+
+        # Venue + date
+        meta_row = BoxLayout(orientation="horizontal", size_hint_y=None, height="20dp")
+        meta_lbl = MDLabel(
+            text=f"📍 {ev.get('venue','')}   •   {ev.get('date_time','')[:10]}",
+            font_style="Caption",
+            theme_text_color="Custom",
+            text_color=[0.6, 0.6, 0.6, 1],
+        )
+        meta_row.add_widget(meta_lbl)
+        card.add_widget(meta_row)
+
+        # Organizer
+        org_row = BoxLayout(orientation="horizontal", size_hint_y=None, height="18dp")
+        org_lbl = MDLabel(
+            text=f"👤 {ev.get('organizer','')}",
+            font_style="Caption",
+            theme_text_color="Custom",
+            text_color=[1, 0.42, 0, 0.8],
+        )
+        org_row.add_widget(org_lbl)
+        card.add_widget(org_row)
+
+        # Action buttons
+        btn_row = BoxLayout(
+            orientation="horizontal",
+            size_hint_y=None,
+            height="34dp",
+            spacing="8dp",
+        )
+        btn_row.add_widget(BoxLayout())  # spacer
+
+        edit_btn = MDRaisedButton(
+            text="EDIT",
+            md_bg_color=[0.2, 0.3, 0.5, 1],
+            text_color=[1, 1, 1, 1],
+            size_hint=(None, None),
+            size=("80dp", "30dp"),
+            font_size="12sp",
+        )
+        edit_btn.bind(on_release=lambda x, e=ev: self.show_edit_dialog(e))
+
+        del_btn = MDRaisedButton(
+            text="DELETE",
+            md_bg_color=[0.5, 0.1, 0.1, 1],
+            text_color=[1, 1, 1, 1],
+            size_hint=(None, None),
+            size=("80dp", "30dp"),
+            font_size="12sp",
+        )
+        del_btn.bind(on_release=lambda x, e=ev: self.confirm_delete(e))
+
+        btn_row.add_widget(edit_btn)
+        btn_row.add_widget(del_btn)
+        card.add_widget(btn_row)
+
+        return card
+
+    # ─── Add Event Dialog ─────────────────────────────────────────────────────
+
+    def show_add_event_dialog(self):
+        content = self._build_event_form()
+        if self._add_dialog:
+            self._add_dialog.dismiss()
+        self._add_dialog = MDDialog(
+            title="Add New Event",
+            type="custom",
+            content_cls=content,
+            buttons=[
+                MDFlatButton(
+                    text="CANCEL",
+                    theme_text_color="Custom",
+                    text_color=[0.7, 0.7, 0.7, 1],
+                    on_release=lambda x: self._add_dialog.dismiss(),
+                ),
+                MDRaisedButton(
+                    text="ADD EVENT",
+                    md_bg_color=[1, 0.42, 0, 1],
+                    on_release=lambda x: self._submit_add(content),
+                ),
+            ],
+        )
+        self._add_dialog.open()
+
+    def _submit_add(self, form):
+        title = form.ids.f_title.text.strip()
+        desc = form.ids.f_desc.text.strip()
+        venue = form.ids.f_venue.text.strip()
+        dt = form.ids.f_datetime.text.strip()
+        deadline = form.ids.f_deadline.text.strip()
+        organizer = form.ids.f_organizer.text.strip()
+
+        success, message = event_svc.add_event(title, desc, venue, dt, deadline, organizer)
+        if success:
+            if self._add_dialog:
+                self._add_dialog.dismiss()
+            show_success_snackbar("Event added!")
+            self.load_admin_data()
+        else:
+            show_error_snackbar(message)
+
+    # ─── Edit Event Dialog ────────────────────────────────────────────────────
+
+    def show_edit_dialog(self, ev: dict):
+        content = self._build_event_form(ev)
+        if self._edit_dialog:
+            self._edit_dialog.dismiss()
+        self._edit_dialog = MDDialog(
+            title="Edit Event",
+            type="custom",
+            content_cls=content,
+            buttons=[
+                MDFlatButton(
+                    text="CANCEL",
+                    theme_text_color="Custom",
+                    text_color=[0.7, 0.7, 0.7, 1],
+                    on_release=lambda x: self._edit_dialog.dismiss(),
+                ),
+                MDRaisedButton(
+                    text="SAVE",
+                    md_bg_color=[1, 0.42, 0, 1],
+                    on_release=lambda x: self._submit_edit(content, ev["id"]),
+                ),
+            ],
+        )
+        self._edit_dialog.open()
+
+    def _submit_edit(self, form, event_id: int):
+        title = form.ids.f_title.text.strip()
+        desc = form.ids.f_desc.text.strip()
+        venue = form.ids.f_venue.text.strip()
+        dt = form.ids.f_datetime.text.strip()
+        deadline = form.ids.f_deadline.text.strip()
+        organizer = form.ids.f_organizer.text.strip()
+
+        success, message = event_svc.update_event(
+            event_id, title, desc, venue, dt, deadline, organizer
+        )
+        if success:
+            if self._edit_dialog:
+                self._edit_dialog.dismiss()
+            show_success_snackbar("Event updated!")
+            self.load_admin_data()
+        else:
+            show_error_snackbar(message)
+
+    # ─── Delete ───────────────────────────────────────────────────────────────
+
+    def confirm_delete(self, ev: dict):
+        dialog = MDDialog(
+            title="Delete Event",
+            text=f"Delete '[b]{ev['title']}[/b]'? This cannot be undone.",
+            buttons=[
+                MDFlatButton(
+                    text="CANCEL",
+                    theme_text_color="Custom",
+                    text_color=[0.7, 0.7, 0.7, 1],
+                ),
+                MDRaisedButton(
+                    text="DELETE",
+                    md_bg_color=[0.81, 0.40, 0.46, 1],
+                ),
+            ],
+        )
+        dialog.buttons[0].on_release = lambda: dialog.dismiss()
+        dialog.buttons[1].on_release = lambda: self._do_delete(dialog, ev["id"])
+        dialog.open()
+
+    def _do_delete(self, dialog, event_id: int):
+        dialog.dismiss()
+        success, message = event_svc.delete_event(event_id)
+        if success:
+            show_success_snackbar("Event deleted.")
+            self.load_admin_data()
+        else:
+            show_error_snackbar(message)
+
+    # ─── Shared Form Builder ──────────────────────────────────────────────────
+
+    def _build_event_form(self, ev: dict = None) -> MDBoxLayout:
+        from kivy.lang import Builder
+        form = Builder.load_string("""
+MDBoxLayout:
+    orientation: "vertical"
+    spacing: "10dp"
+    size_hint_y: None
+    height: self.minimum_height
+    padding: ["4dp", "8dp", "4dp", "8dp"]
+
+    MDTextField:
+        id: f_title
+        hint_text: "Event Title *"
+        mode: "rectangle"
+        size_hint_y: None
+        height: "52dp"
+
+    MDTextField:
+        id: f_organizer
+        hint_text: "Organizer *"
+        mode: "rectangle"
+        size_hint_y: None
+        height: "52dp"
+
+    MDTextField:
+        id: f_venue
+        hint_text: "Venue *"
+        mode: "rectangle"
+        size_hint_y: None
+        height: "52dp"
+
+    MDTextField:
+        id: f_datetime
+        hint_text: "Date & Time  (YYYY-MM-DDTHH:MM) *"
+        mode: "rectangle"
+        size_hint_y: None
+        height: "52dp"
+
+    MDTextField:
+        id: f_deadline
+        hint_text: "Registration Deadline (YYYY-MM-DDTHH:MM) *"
+        mode: "rectangle"
+        size_hint_y: None
+        height: "52dp"
+
+    MDTextField:
+        id: f_desc
+        hint_text: "Description"
+        mode: "rectangle"
+        multiline: True
+        size_hint_y: None
+        height: "80dp"
+""")
+        if ev:
+            form.ids.f_title.text = ev.get("title", "")
+            form.ids.f_organizer.text = ev.get("organizer", "")
+            form.ids.f_venue.text = ev.get("venue", "")
+            form.ids.f_datetime.text = ev.get("date_time", "")
+            form.ids.f_deadline.text = ev.get("deadline", "")
+            form.ids.f_desc.text = ev.get("description", "")
+        return form
+
+    def go_back(self):
+        self.manager.transition.direction = "right"
+        self.manager.current = "home"

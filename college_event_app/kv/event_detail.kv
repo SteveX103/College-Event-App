@@ -1,0 +1,266 @@
+#:kivy 2.0
+
+<EventDetailScreen>:
+    name: "event_detail"
+
+    canvas.before:
+        Color:
+            rgba: 0.071, 0.071, 0.071, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+    BoxLayout:
+        orientation: "vertical"
+
+        # Top app bar
+        MDTopAppBar:
+            id: top_bar
+            title: ""
+            left_action_items: [["arrow-left", lambda x: root.go_back()]]
+            md_bg_color: 0.071, 0.071, 0.071, 1
+            specific_text_color: 1, 1, 1, 1
+            elevation: 0
+
+        ScrollView:
+            do_scroll_x: False
+            bar_width: 0
+
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: 0
+
+                # Banner
+                FitImage:
+                    id: banner_img
+                    source: ""
+                    size_hint_y: None
+                    height: "220dp"
+                    allow_stretch: True
+
+                # Content card
+                MDCard:
+                    orientation: "vertical"
+                    padding: ["24dp", "24dp", "24dp", "32dp"]
+                    spacing: "16dp"
+                    size_hint_y: None
+                    height: self.minimum_height
+                    md_bg_color: 0.071, 0.071, 0.071, 1
+                    radius: [24, 24, 0, 0]
+                    elevation: 0
+
+                    # Event title
+                    MDLabel:
+                        id: event_title
+                        text: ""
+                        font_style: "H5"
+                        bold: True
+                        theme_text_color: "Custom"
+                        text_color: 1, 1, 1, 1
+                        size_hint_y: None
+                        height: self.texture_size[1]
+
+                    # Status badge row
+                    BoxLayout:
+                        orientation: "horizontal"
+                        size_hint_y: None
+                        height: "32dp"
+                        spacing: "10dp"
+
+                        MDCard:
+                            id: status_badge
+                            size_hint: None, None
+                            size: "120dp", "28dp"
+                            md_bg_color: 1, 0.42, 0, 0.2
+                            radius: [14]
+                            elevation: 0
+                            padding: ["10dp", 0]
+
+                            MDLabel:
+                                id: status_label
+                                text: "Registration Open"
+                                font_size: "11sp"
+                                bold: True
+                                theme_text_color: "Custom"
+                                text_color: 1, 0.42, 0, 1
+                                halign: "center"
+                                valign: "center"
+
+                        Widget:
+
+                    # Divider
+                    Widget:
+                        size_hint_y: None
+                        height: "1dp"
+                        canvas:
+                            Color:
+                                rgba: 0.18, 0.18, 0.18, 1
+                            Rectangle:
+                                pos: self.pos
+                                size: self.size
+
+                    # Info rows
+                    BoxLayout:
+                        orientation: "vertical"
+                        size_hint_y: None
+                        height: self.minimum_height
+                        spacing: "14dp"
+
+                        BoxLayout:
+                            orientation: "horizontal"
+                            size_hint_y: None
+                            height: "40dp"
+                            spacing: "12dp"
+                            MDIcon:
+                                icon: "calendar-month"
+                                theme_text_color: "Custom"
+                                text_color: 1, 0.42, 0, 1
+                                size_hint_x: None
+                                width: "26dp"
+                            BoxLayout:
+                                orientation: "vertical"
+                                MDLabel:
+                                    text: "Date & Time"
+                                    font_size: "11sp"
+                                    theme_text_color: "Custom"
+                                    text_color: 0.5, 0.5, 0.5, 1
+                                MDLabel:
+                                    id: detail_date
+                                    text: ""
+                                    font_size: "14sp"
+                                    theme_text_color: "Custom"
+                                    text_color: 1, 1, 1, 1
+                                    bold: True
+
+                        BoxLayout:
+                            orientation: "horizontal"
+                            size_hint_y: None
+                            height: "40dp"
+                            spacing: "12dp"
+                            MDIcon:
+                                icon: "map-marker"
+                                theme_text_color: "Custom"
+                                text_color: 1, 0.42, 0, 1
+                                size_hint_x: None
+                                width: "26dp"
+                            BoxLayout:
+                                orientation: "vertical"
+                                MDLabel:
+                                    text: "Venue"
+                                    font_size: "11sp"
+                                    theme_text_color: "Custom"
+                                    text_color: 0.5, 0.5, 0.5, 1
+                                MDLabel:
+                                    id: detail_venue
+                                    text: ""
+                                    font_size: "14sp"
+                                    theme_text_color: "Custom"
+                                    text_color: 1, 1, 1, 1
+                                    bold: True
+
+                        BoxLayout:
+                            orientation: "horizontal"
+                            size_hint_y: None
+                            height: "40dp"
+                            spacing: "12dp"
+                            MDIcon:
+                                icon: "account-group"
+                                theme_text_color: "Custom"
+                                text_color: 1, 0.42, 0, 1
+                                size_hint_x: None
+                                width: "26dp"
+                            BoxLayout:
+                                orientation: "vertical"
+                                MDLabel:
+                                    text: "Organizer"
+                                    font_size: "11sp"
+                                    theme_text_color: "Custom"
+                                    text_color: 0.5, 0.5, 0.5, 1
+                                MDLabel:
+                                    id: detail_organizer
+                                    text: ""
+                                    font_size: "14sp"
+                                    theme_text_color: "Custom"
+                                    text_color: 1, 1, 1, 1
+                                    bold: True
+
+                        BoxLayout:
+                            orientation: "horizontal"
+                            size_hint_y: None
+                            height: "40dp"
+                            spacing: "12dp"
+                            MDIcon:
+                                icon: "clock-alert-outline"
+                                theme_text_color: "Custom"
+                                text_color: 1, 0.42, 0, 1
+                                size_hint_x: None
+                                width: "26dp"
+                            BoxLayout:
+                                orientation: "vertical"
+                                MDLabel:
+                                    text: "Registration Deadline"
+                                    font_size: "11sp"
+                                    theme_text_color: "Custom"
+                                    text_color: 0.5, 0.5, 0.5, 1
+                                MDLabel:
+                                    id: detail_deadline
+                                    text: ""
+                                    font_size: "14sp"
+                                    theme_text_color: "Custom"
+                                    text_color: 1, 0.42, 0, 1
+                                    bold: True
+
+                    # Divider
+                    Widget:
+                        size_hint_y: None
+                        height: "1dp"
+                        canvas:
+                            Color:
+                                rgba: 0.18, 0.18, 0.18, 1
+                            Rectangle:
+                                pos: self.pos
+                                size: self.size
+
+                    # About section
+                    MDLabel:
+                        text: "About this Event"
+                        font_style: "Subtitle1"
+                        bold: True
+                        theme_text_color: "Custom"
+                        text_color: 1, 1, 1, 1
+                        size_hint_y: None
+                        height: self.texture_size[1]
+
+                    MDLabel:
+                        id: detail_description
+                        text: ""
+                        font_style: "Body2"
+                        theme_text_color: "Custom"
+                        text_color: 0.75, 0.75, 0.75, 1
+                        size_hint_y: None
+                        height: self.texture_size[1]
+                        text_size: self.width, None
+
+                    Widget:
+                        size_hint_y: None
+                        height: "24dp"
+
+                    # Register button / Already Registered badge
+                    MDRaisedButton:
+                        id: register_btn
+                        text: "REGISTER NOW"
+                        md_bg_color: app.theme_cls.primary_color
+                        text_color: 1, 1, 1, 1
+                        elevation: 8
+                        font_size: "16sp"
+                        size_hint_x: 1
+                        size_hint_y: None
+                        height: "56dp"
+                        radius: [28]
+                        on_release: root.go_to_registration()
+
+                    Widget:
+                        size_hint_y: None
+                        height: "8dp"

@@ -1,0 +1,224 @@
+#:kivy 2.0
+#:import dp kivy.metrics.dp
+
+<EventCardWidget>:
+    orientation: "vertical"
+    size_hint_y: None
+    height: "240dp"
+    padding: 0
+    spacing: 0
+    md_bg_color: 0.145, 0.145, 0.145, 1
+    radius: [16]
+    elevation: 4
+    ripple_behavior: True
+    on_release: root.on_tap()
+
+    # Banner image
+    FitImage:
+        id: banner_img
+        source: root.banner_source
+        size_hint_y: None
+        height: "140dp"
+        radius: [16, 16, 0, 0]
+
+    # Content
+    BoxLayout:
+        orientation: "vertical"
+        padding: ["14dp", "8dp", "14dp", "10dp"]
+        spacing: "4dp"
+        size_hint_y: None
+        height: "100dp"
+
+        # Title + date row
+        BoxLayout:
+            orientation: "horizontal"
+            size_hint_y: None
+            height: "24dp"
+
+            MDLabel:
+                text: root.event_title
+                font_style: "Subtitle1"
+                bold: True
+                theme_text_color: "Custom"
+                text_color: 1, 1, 1, 1
+                shorten: True
+                shorten_from: "right"
+                max_lines: 1
+
+            MDLabel:
+                text: root.date_label
+                halign: "right"
+                font_style: "Caption"
+                theme_text_color: "Custom"
+                text_color: 1, 0.42, 0, 1
+                size_hint_x: None
+                width: "90dp"
+                shorten: True
+
+        # Venue
+        MDLabel:
+            text: "[color=808080]\uf041[/color]  " + root.venue
+            markup: True
+            font_style: "Caption"
+            theme_text_color: "Custom"
+            text_color: 0.7, 0.7, 0.7, 1
+            size_hint_y: None
+            height: "16dp"
+            shorten: True
+            shorten_from: "right"
+
+        # Short description
+        MDLabel:
+            text: root.short_desc
+            font_style: "Caption"
+            theme_text_color: "Custom"
+            text_color: 0.6, 0.6, 0.6, 1
+            size_hint_y: None
+            height: "32dp"
+            shorten: True
+            shorten_from: "right"
+            max_lines: 2
+
+        # Organizer chip
+        BoxLayout:
+            orientation: "horizontal"
+            size_hint_y: None
+            height: "20dp"
+
+            MDIcon:
+                icon: "account-circle-outline"
+                theme_text_color: "Custom"
+                text_color: 1, 0.42, 0, 0.8
+                font_size: "16sp"
+                size_hint_x: None
+                width: "22dp"
+
+            MDLabel:
+                text: root.organizer
+                font_style: "Caption"
+                theme_text_color: "Custom"
+                text_color: 1, 0.42, 0, 0.8
+                shorten: True
+                shorten_from: "right"
+
+# ── HomeScreen ─────────────────────────────────────────────────────────────────
+<HomeScreen>:
+    name: "home"
+
+    canvas.before:
+        Color:
+            rgba: 0.071, 0.071, 0.071, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+    BoxLayout:
+        orientation: "vertical"
+
+        # Top App Bar
+        MDTopAppBar:
+            id: top_bar
+            title: "College Events"
+            md_bg_color: 0.071, 0.071, 0.071, 1
+            specific_text_color: 1, 1, 1, 1
+            elevation: 0
+            right_action_items:
+                [
+                ["magnify", lambda x: root.toggle_search()],
+                ["account-circle", lambda x: root.go_to_profile()],
+                ]
+            left_action_items: [["shield-crown-outline", lambda x: root.go_to_admin()]]
+
+        # Search bar (collapsible)
+        MDCard:
+            id: search_bar_card
+            size_hint_y: None
+            height: "0dp"
+            md_bg_color: 0.12, 0.12, 0.12, 1
+            radius: 0
+            padding: ["16dp", "6dp"]
+            elevation: 0
+            opacity: 0
+
+            MDTextField:
+                id: search_field
+                hint_text: "Search events, venues, organizers..."
+                icon_left: "magnify"
+                mode: "rectangle"
+                line_color_focus: app.theme_cls.primary_color
+                text_color_normal: 1, 1, 1, 1
+                text_color_focus: 1, 1, 1, 1
+                hint_text_color_normal: 0.5, 0.5, 0.5, 1
+                hint_text_color_focus: app.theme_cls.primary_color
+                fill_color_normal: 0.18, 0.18, 0.18, 1
+                fill_color_focus: 0.2, 0.2, 0.2, 1
+                radius: [10,]
+                on_text: root.on_search(self.text)
+
+        # Event count label
+        BoxLayout:
+            orientation: "horizontal"
+            size_hint_y: None
+            height: "36dp"
+            padding: ["20dp", 0, "16dp", 0]
+
+            MDLabel:
+                id: event_count_label
+                text: "Upcoming Events"
+                font_style: "Subtitle2"
+                bold: True
+                theme_text_color: "Custom"
+                text_color: 1, 1, 1, 0.9
+
+            MDLabel:
+                id: count_badge
+                text: ""
+                halign: "right"
+                font_style: "Caption"
+                theme_text_color: "Custom"
+                text_color: 1, 0.42, 0, 1
+
+        # Events list — ScrollView with cards
+        ScrollView:
+            id: events_scroll
+            do_scroll_x: False
+            bar_width: 0
+
+            BoxLayout:
+                id: events_container
+                orientation: "vertical"
+                padding: ["16dp", "4dp", "16dp", "20dp"]
+                spacing: "16dp"
+                size_hint_y: None
+                height: self.minimum_height
+
+        # Empty state
+        BoxLayout:
+            id: empty_state
+            orientation: "vertical"
+            padding: "40dp"
+            spacing: "16dp"
+            opacity: 0
+            size_hint_y: None
+            height: "0dp"
+
+            MDIcon:
+                icon: "calendar-blank-outline"
+                halign: "center"
+                theme_text_color: "Custom"
+                text_color: 0.3, 0.3, 0.3, 1
+                font_size: "64sp"
+
+            MDLabel:
+                text: "No events found"
+                halign: "center"
+                font_style: "H6"
+                theme_text_color: "Custom"
+                text_color: 0.5, 0.5, 0.5, 1
+
+            MDLabel:
+                text: "Try adjusting your search"
+                halign: "center"
+                font_style: "Body2"
+                theme_text_color: "Custom"
+                text_color: 0.35, 0.35, 0.35, 1

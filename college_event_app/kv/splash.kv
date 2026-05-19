@@ -1,0 +1,132 @@
+#:kivy 2.0
+#:import Animation kivy.animation.Animation
+
+<SplashScreen>:
+    name: "splash"
+
+    canvas.before:
+        Color:
+            rgba: 0.071, 0.071, 0.071, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+    BoxLayout:
+        orientation: "vertical"
+        padding: "40dp"
+        spacing: "0dp"
+
+        Widget:
+            size_hint_y: 0.15
+
+        # Glow circle behind logo
+        RelativeLayout:
+            size_hint: None, None
+            size: "200dp", "200dp"
+            pos_hint: {"center_x": 0.5}
+
+            canvas.before:
+                Color:
+                    rgba: 1, 0.42, 0, 0.12
+                Ellipse:
+                    pos: -30, -30
+                    size: 260, 260
+
+            Image:
+                id: logo_img
+                source: app.logo_path
+                allow_stretch: True
+                keep_ratio: True
+                opacity: 0
+                size: "160dp", "160dp"
+                pos_hint: {"center_x": 0.5, "center_y": 0.5}
+
+        Widget:
+            size_hint_y: None
+            height: "32dp"
+
+        # App name
+        MDLabel:
+            id: app_title
+            text: "College Event App"
+            halign: "center"
+            font_style: "H4"
+            bold: True
+            theme_text_color: "Custom"
+            text_color: 1, 1, 1, 1
+            opacity: 0
+            size_hint_y: None
+            height: self.texture_size[1]
+
+        MDLabel:
+            id: org_label
+            text: "Techno India Group"
+            halign: "center"
+            font_style: "Subtitle1"
+            theme_text_color: "Custom"
+            text_color: 1, 0.42, 0, 1
+            opacity: 0
+            size_hint_y: None
+            height: self.texture_size[1]
+
+        Widget:
+            size_hint_y: 0.08
+
+        # Loading dots
+        BoxLayout:
+            id: dots_box
+            orientation: "horizontal"
+            size_hint: None, None
+            size: "80dp", "12dp"
+            pos_hint: {"center_x": 0.5}
+            spacing: "10dp"
+            opacity: 0
+
+            Widget:
+                id: dot1
+                size_hint: None, None
+                size: "12dp", "12dp"
+                canvas:
+                    Color:
+                        rgba: 1, 0.42, 0, 1
+                    Ellipse:
+                        pos: self.pos
+                        size: self.size
+
+            Widget:
+                id: dot2
+                size_hint: None, None
+                size: "12dp", "12dp"
+                canvas:
+                    Color:
+                        rgba: 1, 0.42, 0, 0.6
+                    Ellipse:
+                        pos: self.pos
+                        size: self.size
+
+            Widget:
+                id: dot3
+                size_hint: None, None
+                size: "12dp", "12dp"
+                canvas:
+                    Color:
+                        rgba: 1, 0.42, 0, 0.3
+                    Ellipse:
+                        pos: self.pos
+                        size: self.size
+
+        Widget:
+            size_hint_y: 0.15
+
+        MDLabel:
+            text: "Version 1.0.0"
+            halign: "center"
+            font_style: "Caption"
+            theme_text_color: "Custom"
+            text_color: 0.4, 0.4, 0.4, 1
+            size_hint_y: None
+            height: "20dp"
+
+        Widget:
+            size_hint_y: None
+            height: "16dp"
