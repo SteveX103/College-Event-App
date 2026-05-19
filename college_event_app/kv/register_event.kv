@@ -36,8 +36,8 @@
                     size_hint_y: None
                     height: "80dp"
                     md_bg_color: 0.145, 0.145, 0.145, 1
-                    radius: [12]
-                    elevation: 4
+                    radius: [12, 12, 12, 12]
+                    elevation: 0
                     padding: "16dp"
                     spacing: "14dp"
 
@@ -80,19 +80,18 @@
                     height: self.texture_size[1]
 
                 MDLabel:
-                    text: "Your information from your profile has been pre-filled."
+                    text: "Your profile information has been pre-filled."
                     font_style: "Caption"
                     theme_text_color: "Custom"
                     text_color: 0.6, 0.6, 0.6, 1
                     size_hint_y: None
                     height: self.texture_size[1]
 
-                # Full Name (pre-filled)
                 MDTextField:
                     id: reg_name
                     hint_text: "Full Name"
                     icon_right: "account"
-                    mode: "rectangle"
+                    mode: "fill"
                     line_color_focus: app.theme_cls.primary_color
                     text_color_normal: 1, 1, 1, 1
                     text_color_focus: 1, 1, 1, 1
@@ -100,14 +99,13 @@
                     hint_text_color_focus: app.theme_cls.primary_color
                     fill_color_normal: 0.12, 0.12, 0.12, 1
                     fill_color_focus: 0.15, 0.15, 0.15, 1
-                    radius: [10,]
+                    radius: [10, 10, 10, 10]
 
-                # Email (pre-filled)
                 MDTextField:
                     id: reg_email
                     hint_text: "Email Address"
                     icon_right: "email"
-                    mode: "rectangle"
+                    mode: "fill"
                     line_color_focus: app.theme_cls.primary_color
                     text_color_normal: 1, 1, 1, 1
                     text_color_focus: 1, 1, 1, 1
@@ -115,14 +113,13 @@
                     hint_text_color_focus: app.theme_cls.primary_color
                     fill_color_normal: 0.12, 0.12, 0.12, 1
                     fill_color_focus: 0.15, 0.15, 0.15, 1
-                    radius: [10,]
+                    radius: [10, 10, 10, 10]
 
-                # Phone (pre-filled)
                 MDTextField:
                     id: reg_phone
                     hint_text: "Phone Number"
                     icon_right: "phone"
-                    mode: "rectangle"
+                    mode: "fill"
                     line_color_focus: app.theme_cls.primary_color
                     text_color_normal: 1, 1, 1, 1
                     text_color_focus: 1, 1, 1, 1
@@ -130,14 +127,13 @@
                     hint_text_color_focus: app.theme_cls.primary_color
                     fill_color_normal: 0.12, 0.12, 0.12, 1
                     fill_color_focus: 0.15, 0.15, 0.15, 1
-                    radius: [10,]
+                    radius: [10, 10, 10, 10]
 
-                # Department field (tap to open dropdown)
                 MDTextField:
                     id: dept_field
-                    hint_text: "Department  ▼"
+                    hint_text: "Select Department  ▼"
                     icon_right: "chevron-down"
-                    mode: "rectangle"
+                    mode: "fill"
                     line_color_focus: app.theme_cls.primary_color
                     text_color_normal: 1, 1, 1, 1
                     text_color_focus: 1, 1, 1, 1
@@ -145,11 +141,10 @@
                     hint_text_color_focus: app.theme_cls.primary_color
                     fill_color_normal: 0.12, 0.12, 0.12, 1
                     fill_color_focus: 0.15, 0.15, 0.15, 1
-                    radius: [10,]
+                    radius: [10, 10, 10, 10]
                     focus: False
                     on_focus: if self.focus: root.open_dept_menu()
 
-                # Error label
                 MDLabel:
                     id: reg_error
                     text: ""
@@ -161,18 +156,17 @@
                     height: self.texture_size[1]
                     opacity: 0
 
-                # Submit button
                 MDRaisedButton:
                     id: submit_btn
                     text: "SUBMIT REGISTRATION"
                     md_bg_color: app.theme_cls.primary_color
                     text_color: 1, 1, 1, 1
-                    elevation: 6
+                    elevation: 0
                     font_size: "15sp"
                     size_hint_x: 1
                     size_hint_y: None
                     height: "52dp"
-                    radius: [26]
+                    radius: [26, 26, 26, 26]
                     on_release: root.submit_registration()
 
                 MDSpinner:

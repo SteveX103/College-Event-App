@@ -1,18 +1,18 @@
 # =============================================================================
 # components/custom_widgets.py — Reusable custom KivyMD widgets
+# KivyMD 1.2.0 + Kivy 2.3.x compatible
 # =============================================================================
 
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.widget import Widget
-from kivy.properties import StringProperty, ColorProperty, NumericProperty, BooleanProperty
+from kivy.properties import StringProperty, ColorProperty
 from kivy.animation import Animation
 from kivy.lang import Builder
+from kivy.clock import Clock
 from kivymd.uix.card import MDCard
 from kivymd.uix.label import MDLabel
 from kivymd.uix.button import MDRaisedButton, MDFlatButton
 from kivymd.uix.dialog import MDDialog
-from kivymd.uix.snackbar import Snackbar
-from kivymd.uix.progressbar import MDProgressBar
 
 
 Builder.load_string("""
@@ -20,11 +20,11 @@ Builder.load_string("""
 <OrangeButton@MDRaisedButton>:
     md_bg_color: app.theme_cls.primary_color
     text_color: 1, 1, 1, 1
-    elevation: 4
+    elevation: 0
     font_size: "15sp"
     size_hint_y: None
     height: "52dp"
-    radius: [26]
+    radius: [26, 26, 26, 26]
 
 # ── SecondaryButton ───────────────────────────────────────────────────────────
 <SecondaryButton@MDFlatButton>:
@@ -94,6 +94,27 @@ Builder.load_string("""
         text_color: 1, 1, 1, 1
         size: root.size
         pos: root.pos
+
+# ── SnackbarCard — our own snackbar replacement ───────────────────────────────
+<_SnackbarCard>:
+    orientation: "horizontal"
+    size_hint: None, None
+    size: "300dp", "50dp"
+    md_bg_color: root.bg_color
+    radius: [10, 10, 10, 10]
+    elevation: 0
+    padding: ["16dp", "0dp"]
+    opacity: 0
+    pos_hint: {"center_x": 0.5}
+
+    MDLabel:
+        text: root.message
+        theme_text_color: "Custom"
+        text_color: 1, 1, 1, 1
+        font_size: "13sp"
+        valign: "center"
+        shorten: True
+        shorten_from: "right"
 """)
 
 
@@ -107,28 +128,82 @@ class AvatarCircle(BoxLayout):
     bg_color = ColorProperty([1, 0.42, 0, 1])
 
 
+class _SnackbarCard(MDCard):
+    """Minimal snackbar card that works on KivyMD 1.2.0 + Kivy 2.3.x."""
+    from kivy.properties import StringProperty, ColorProperty
+    message = StringProperty("")
+    bg_color = ColorProperty([0.2, 0.2, 0.2, 0.95])
+
+
 # ─── Utility Functions ────────────────────────────────────────────────────────
 
 def show_snackbar(message: str, duration: float = 3.0, bg_color=None):
-    """Show a bottom snackbar notification."""
-    snack = Snackbar(
-        text=message,
-        snackbar_x="8dp",
-        snackbar_y="8dp",
-        size_hint_x=0.98,
-        duration=duration,
+    """Show a floating snackbar notification using our own MDCard widget."""
+    from kivy.app import App
+    from kivy.uix.floatlayout import FloatLayout
+
+    # Try the KivyMD Snackbar first (works if API matches)
+    try:
+        from kivymd.uix.snackbar import Snackbar
+        snack = Snackbar()
+        # KivyMD 1.2.0 new-style: add a label child
+        try:
+            from kivymd.uix.snackbar import MDSnackbarLabel
+            label = MDSnackbarLabel(text=message)
+            snack.add_widget(label)
+        except ImportError:
+            # Older build — set attribute directly
+            snack.text = message
+        snack.duration = duration
+        if bg_color:
+            snack.bg_color = bg_color
+        snack.open()
+        return
+    except Exception:
+        pass
+
+    # Fallback: float a custom card on the root window
+    _show_custom_snackbar(message, duration, bg_color)
+
+
+def _show_custom_snackbar(message: str, duration: float, bg_color=None):
+    """Fallback snackbar using a floating MDCard on the root Window."""
+    from kivy.core.window import Window
+    from kivy.uix.floatlayout import FloatLayout
+
+    color = bg_color if bg_color else [0.15, 0.15, 0.15, 0.95]
+
+    card = _SnackbarCard(
+        message=message,
+        bg_color=color,
+        pos_hint={"center_x": 0.5, "y": 0.04},
+        size_hint=(0.92, None),
+        height="52dp",
     )
-    if bg_color:
-        snack.bg_color = bg_color
-    snack.open()
+
+    # Add to the root layout
+    root = Window.children[0] if Window.children else None
+    if root is None:
+        return
+
+    root.add_widget(card)
+    # Fade in
+    Animation(opacity=1, duration=0.25).start(card)
+    # Fade out + remove after duration
+    def _remove(dt):
+        anim = Animation(opacity=0, duration=0.25)
+        anim.bind(on_complete=lambda *a: root.remove_widget(card))
+        anim.start(card)
+
+    Clock.schedule_once(_remove, duration)
 
 
 def show_success_snackbar(message: str):
-    show_snackbar(message, bg_color=[0.27, 0.68, 0.31, 1])
+    show_snackbar(message, bg_color=[0.15, 0.55, 0.24, 0.95])
 
 
 def show_error_snackbar(message: str):
-    show_snackbar(message, bg_color=[0.81, 0.40, 0.46, 1])
+    show_snackbar(message, bg_color=[0.72, 0.20, 0.28, 0.95])
 
 
 def make_confirm_dialog(title: str, text: str,
@@ -141,22 +216,17 @@ def make_confirm_dialog(title: str, text: str,
                 text="CANCEL",
                 theme_text_color="Custom",
                 text_color=[0.7, 0.7, 0.7, 1],
-                on_release=lambda x: (dialog.dismiss(), on_cancel() if on_cancel else None),
             ),
             MDRaisedButton(
                 text="CONFIRM",
                 md_bg_color=[1, 0.42, 0, 1],
-                on_release=lambda x: (dialog.dismiss(), on_confirm() if on_confirm else None),
+                elevation=0,
             ),
         ],
     )
+    dialog.buttons[0].on_release = lambda: (dialog.dismiss(), on_cancel() if on_cancel else None)
+    dialog.buttons[1].on_release = lambda: (dialog.dismiss(), on_confirm() if on_confirm else None)
     return dialog
-
-
-def animate_button_press(button):
-    """Quick scale-down/up animation for button tap feedback."""
-    anim = Animation(scale=0.94, duration=0.07) + Animation(scale=1.0, duration=0.07)
-    anim.start(button)
 
 
 def fade_in_widget(widget, duration: float = 0.35):

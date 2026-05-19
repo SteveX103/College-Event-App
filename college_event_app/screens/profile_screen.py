@@ -9,7 +9,10 @@ from kivy.clock import Clock
 from kivy.animation import Animation
 from kivymd.uix.card import MDCard
 from kivymd.uix.label import MDLabel
-from kivymd.uix.fitimage import FitImage
+try:
+    from kivymd.uix.fitimage import FitImage
+except ImportError:
+    from kivy.uix.image import AsyncImage as FitImage
 
 import services.auth_service as auth
 import services.event_service as event_svc
@@ -75,8 +78,8 @@ class ProfileScreen(Screen):
             size_hint_y=None,
             height="80dp",
             md_bg_color=[0.145, 0.145, 0.145, 1],
-            radius=[12],
-            elevation=3,
+            radius=[12, 12, 12, 12],
+            elevation=0,
             padding=["12dp", "12dp"],
             spacing="12dp",
         )
@@ -86,7 +89,6 @@ class ProfileScreen(Screen):
             source=banner_full,
             size_hint=(None, None),
             size=("56dp", "56dp"),
-            radius=[8],
         )
         card.add_widget(img)
 

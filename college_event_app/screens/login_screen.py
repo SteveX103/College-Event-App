@@ -75,7 +75,9 @@ class LoginScreen(Screen):
 
         email_field = MDTextField(
             hint_text="Enter your registered email",
-            mode="rectangle",
+            mode="fill",
+            fill_color_normal=[0.12, 0.12, 0.12, 1],
+            radius=[8, 8, 8, 8],
         )
 
         self._dialog = MDDialog(

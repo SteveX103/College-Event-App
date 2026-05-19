@@ -32,8 +32,8 @@
             MDCard:
                 orientation: "vertical"
                 md_bg_color: 0.145, 0.145, 0.145, 1
-                radius: [12]
-                elevation: 4
+                radius: [12, 12, 12, 12]
+                elevation: 0
                 padding: "12dp"
                 spacing: "4dp"
 
@@ -56,8 +56,8 @@
             MDCard:
                 orientation: "vertical"
                 md_bg_color: 0.145, 0.145, 0.145, 1
-                radius: [12]
-                elevation: 4
+                radius: [12, 12, 12, 12]
+                elevation: 0
                 padding: "12dp"
                 spacing: "4dp"
 
@@ -80,8 +80,8 @@
             MDCard:
                 orientation: "vertical"
                 md_bg_color: 0.145, 0.145, 0.145, 1
-                radius: [12]
-                elevation: 4
+                radius: [12, 12, 12, 12]
+                elevation: 0
                 padding: "12dp"
                 spacing: "4dp"
 
@@ -101,7 +101,6 @@
                     theme_text_color: "Custom"
                     text_color: 0.6, 0.6, 0.6, 1
 
-        # Section label
         BoxLayout:
             orientation: "horizontal"
             size_hint_y: None
@@ -115,7 +114,6 @@
                 theme_text_color: "Custom"
                 text_color: 1, 1, 1, 0.9
 
-        # Events list
         ScrollView:
             do_scroll_x: False
             bar_width: 0
@@ -128,10 +126,9 @@
                 size_hint_y: None
                 height: self.minimum_height
 
-        # FAB
         MDFloatingActionButton:
             icon: "plus"
             md_bg_color: app.theme_cls.primary_color
-            elevation: 8
+            elevation: 0
             pos_hint: {"right": 0.95, "y": 0.02}
             on_release: root.show_add_event_dialog()

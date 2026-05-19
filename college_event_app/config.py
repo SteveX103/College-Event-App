@@ -31,13 +31,24 @@ ADMIN_EMAIL = "admin@technoindiagroup.in"
 ADMIN_PASSWORD = "Admin@1234"
 
 # ─── Email / SMTP Configuration ───────────────────────────────────────────────
-# Option 1: Gmail SMTP  (use a Gmail App Password, NOT your regular password)
-#   Generate one at: https://myaccount.google.com/apppasswords
-SMTP_ENABLED = False          # Set True once credentials are configured
+# Gmail App Password setup (takes ~2 minutes):
+#   1. Go to: https://myaccount.google.com/security
+#   2. Enable "2-Step Verification" (required for App Passwords)
+#   3. Go to: https://myaccount.google.com/apppasswords
+#   4. Select app: "Mail"  |  Select device: "Windows Computer"
+#   5. Click "Generate" → copy the 16-character password shown
+#   6. Paste it below (with or without spaces — we strip them automatically)
+#
+# ERROR 535 "Username and Password not accepted"?
+#   → The App Password below has expired or was revoked.
+#   → Follow steps 3-6 above to generate a FRESH App Password.
+#   → Make sure the Gmail account at SMTP_USER matches where you created it.
+#
+SMTP_ENABLED = True
 SMTP_HOST = "smtp.gmail.com"
 SMTP_PORT = 587
-SMTP_USER = "your_email@gmail.com"       # ← Replace with your Gmail
-SMTP_PASSWORD = "your_app_password_here" # ← Replace with App Password
+SMTP_USER = "ppratyushbbiswas2003@gmail.com"   # ← The Gmail address that OWNS the App Password
+SMTP_PASSWORD = "pujmpodremwyfipb"      # ← Replace with your fresh App Password
 SMTP_FROM_NAME = "Techno India Group Events"
 
 # Option 2: SendGrid (comment out Gmail block and uncomment below)

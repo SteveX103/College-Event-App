@@ -1,5 +1,6 @@
 #:kivy 2.0
-#:import dp kivy.metrics.dp
+#:import os os
+#:import FitImage kivymd.uix.fitimage.FitImage
 
 <EventCardWidget>:
     orientation: "vertical"
@@ -8,20 +9,17 @@
     padding: 0
     spacing: 0
     md_bg_color: 0.145, 0.145, 0.145, 1
-    radius: [16]
-    elevation: 4
+    radius: [16, 16, 16, 16]
+    elevation: 0
     ripple_behavior: True
     on_release: root.on_tap()
 
-    # Banner image
     FitImage:
         id: banner_img
         source: root.banner_source
         size_hint_y: None
         height: "140dp"
-        radius: [16, 16, 0, 0]
 
-    # Content
     BoxLayout:
         orientation: "vertical"
         padding: ["14dp", "8dp", "14dp", "10dp"]
@@ -29,7 +27,6 @@
         size_hint_y: None
         height: "100dp"
 
-        # Title + date row
         BoxLayout:
             orientation: "horizontal"
             size_hint_y: None
@@ -55,10 +52,8 @@
                 width: "90dp"
                 shorten: True
 
-        # Venue
         MDLabel:
-            text: "[color=808080]\uf041[/color]  " + root.venue
-            markup: True
+            text: root.venue
             font_style: "Caption"
             theme_text_color: "Custom"
             text_color: 0.7, 0.7, 0.7, 1
@@ -67,7 +62,6 @@
             shorten: True
             shorten_from: "right"
 
-        # Short description
         MDLabel:
             text: root.short_desc
             font_style: "Caption"
@@ -79,7 +73,6 @@
             shorten_from: "right"
             max_lines: 2
 
-        # Organizer chip
         BoxLayout:
             orientation: "horizontal"
             size_hint_y: None
@@ -101,7 +94,7 @@
                 shorten: True
                 shorten_from: "right"
 
-# ── HomeScreen ─────────────────────────────────────────────────────────────────
+
 <HomeScreen>:
     name: "home"
 
@@ -115,7 +108,6 @@
     BoxLayout:
         orientation: "vertical"
 
-        # Top App Bar
         MDTopAppBar:
             id: top_bar
             title: "College Events"
@@ -129,13 +121,12 @@
                 ]
             left_action_items: [["shield-crown-outline", lambda x: root.go_to_admin()]]
 
-        # Search bar (collapsible)
         MDCard:
             id: search_bar_card
             size_hint_y: None
             height: "0dp"
             md_bg_color: 0.12, 0.12, 0.12, 1
-            radius: 0
+            radius: [0, 0, 0, 0]
             padding: ["16dp", "6dp"]
             elevation: 0
             opacity: 0
@@ -143,8 +134,8 @@
             MDTextField:
                 id: search_field
                 hint_text: "Search events, venues, organizers..."
-                icon_left: "magnify"
-                mode: "rectangle"
+                icon_right: "magnify"
+                mode: "fill"
                 line_color_focus: app.theme_cls.primary_color
                 text_color_normal: 1, 1, 1, 1
                 text_color_focus: 1, 1, 1, 1
@@ -152,10 +143,9 @@
                 hint_text_color_focus: app.theme_cls.primary_color
                 fill_color_normal: 0.18, 0.18, 0.18, 1
                 fill_color_focus: 0.2, 0.2, 0.2, 1
-                radius: [10,]
+                radius: [10, 10, 10, 10]
                 on_text: root.on_search(self.text)
 
-        # Event count label
         BoxLayout:
             orientation: "horizontal"
             size_hint_y: None
@@ -178,7 +168,6 @@
                 theme_text_color: "Custom"
                 text_color: 1, 0.42, 0, 1
 
-        # Events list — ScrollView with cards
         ScrollView:
             id: events_scroll
             do_scroll_x: False
@@ -192,7 +181,6 @@
                 size_hint_y: None
                 height: self.minimum_height
 
-        # Empty state
         BoxLayout:
             id: empty_state
             orientation: "vertical"

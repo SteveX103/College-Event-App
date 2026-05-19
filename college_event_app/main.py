@@ -22,6 +22,7 @@ Config.set("input", "mouse", "mouse,disable_multitouch")
 from kivy.lang import Builder
 from kivy.uix.screenmanager import ScreenManager, FadeTransition
 from kivy.core.window import Window
+from kivy.properties import StringProperty
 
 from kivymd.app import MDApp
 
@@ -53,15 +54,13 @@ from screens.event_detail_screen import EventDetailScreen
 from screens.register_event_screen import RegisterEventScreen
 from screens.profile_screen import ProfileScreen
 from screens.admin_screen import AdminScreen
-from components.custom_widgets import (  # registers widget KV rules
-    InfoRow, AvatarCircle,
-)
+from components.custom_widgets import InfoRow, AvatarCircle  # registers KV rules
 
 
 class CollegeEventApp(MDApp):
 
-    # Reactive property holding path to TIG logo
-    logo_path: str = ""
+    # Reactive KivyMD property so KV bindings (app.logo_path) work correctly
+    logo_path = StringProperty("")
 
     def build(self):
         # ── Theme ──────────────────────────────────────────────────────────────

@@ -243,14 +243,22 @@ def add_event(title: str, description: str, venue: str, date_time: str,
 
 
 def update_event(event_id: int, title: str, description: str, venue: str,
-                 date_time: str, deadline: str, organizer: str) -> tuple[bool, str]:
+                 date_time: str, deadline: str, organizer: str,
+                 banner_path: str = None) -> tuple[bool, str]:
     try:
         conn = get_connection()
-        conn.execute(
-            "UPDATE events SET title=?, description=?, venue=?, date_time=?, "
-            "deadline=?, organizer=? WHERE id=?",
-            (title, description, venue, date_time, deadline, organizer, event_id),
-        )
+        if banner_path:
+            conn.execute(
+                "UPDATE events SET title=?, description=?, venue=?, date_time=?, "
+                "deadline=?, organizer=?, banner_path=? WHERE id=?",
+                (title, description, venue, date_time, deadline, organizer, banner_path, event_id),
+            )
+        else:
+            conn.execute(
+                "UPDATE events SET title=?, description=?, venue=?, date_time=?, "
+                "deadline=?, organizer=? WHERE id=?",
+                (title, description, venue, date_time, deadline, organizer, event_id),
+            )
         conn.commit()
         conn.close()
         return True, "Event updated."

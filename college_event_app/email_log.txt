@@ -1,0 +1,40 @@
+
+[2026-05-20 02:48:31] FAILED
+  To      : test@test.com
+  Name    : Test User
+  Event   : Test Event
+  Date    : 2026-06-14T09:00
+  Errors  : TEST ERROR
+
+[2026-05-20 02:51:05] FAILED
+  To      : khanradebojyoti@gmail.com
+  Name    : Debojyoti
+  Event   : AI/ML Workshop 2026
+  Date    : 2026-06-28T09:30:16.029241
+  Errors  : (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials 98e67ed59e1d1-369517a8612sm15476897a91.12 - gsmtp') | (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials d2e1a72fcca58-83f19775ca3sm20128644b3a.14 - gsmtp')
+
+[2026-05-20 02:54:45] FAILED
+  To      : ppratyushbbiswas2003@gmail.com
+  Name    : Pratyush
+  Event   : Valorant Gaming
+  Date    : 2026-05-21T12:30
+  Errors  : (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials d9443c01a7336-2bd5bd60275sm185900045ad.7 - gsmtp') | (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials d2e1a72fcca58-83f19f7cc9asm23505834b3a.53 - gsmtp')
+
+[2026-05-20 02:57:37] SENT
+  To      : khanradebojyoti@gmail.com
+  Name    : Debojyoti
+  Event   : Inter-College Sports Day
+  Date    : 2026-07-05T08:00:16.029241
+
+[2026-05-20 02:57:40] SENT
+  To      : khanradebojyoti@gmail.com
+  Name    : Debojyoti
+  Event   : Inter-College Sports Day
+  Date    : 2026-07-05T08:00:16.029241
+
+[2026-05-20 02:57:40] FAILED
+  To      : khanradebojyoti@gmail.com
+  Name    : Debojyoti
+  Event   : Inter-College Sports Day
+  Date    : 2026-07-05T08:00:16.029241
+  Errors  : Cannot create graphics instruction outside the main Kivy thread | Cannot create graphics instruction outside the main Kivy thread

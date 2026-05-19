@@ -10,7 +10,10 @@ from kivy.animation import Animation
 from kivy.properties import StringProperty, NumericProperty
 from kivymd.uix.card import MDCard
 from kivymd.uix.label import MDLabel
-from kivymd.uix.fitimage import FitImage
+try:
+    from kivymd.uix.fitimage import FitImage
+except ImportError:
+    from kivy.uix.image import AsyncImage as FitImage
 
 import services.event_service as event_svc
 import services.auth_service as auth

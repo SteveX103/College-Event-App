@@ -45,9 +45,9 @@ def add_event(title, description, venue, date_time, deadline, organizer,
 
 
 def update_event(event_id, title, description, venue, date_time,
-                 deadline, organizer) -> tuple[bool, str]:
+                 deadline, organizer, banner_path=None) -> tuple[bool, str]:
     return db_manager.update_event(event_id, title, description, venue,
-                                   date_time, deadline, organizer)
+                                   date_time, deadline, organizer, banner_path)
 
 
 def delete_event(event_id: int) -> tuple[bool, str]:

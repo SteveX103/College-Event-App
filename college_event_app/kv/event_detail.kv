@@ -1,4 +1,5 @@
 #:kivy 2.0
+#:import FitImage kivymd.uix.fitimage.FitImage
 
 <EventDetailScreen>:
     name: "event_detail"
@@ -13,7 +14,6 @@
     BoxLayout:
         orientation: "vertical"
 
-        # Top app bar
         MDTopAppBar:
             id: top_bar
             title: ""
@@ -32,15 +32,13 @@
                 height: self.minimum_height
                 spacing: 0
 
-                # Banner
                 FitImage:
                     id: banner_img
                     source: ""
                     size_hint_y: None
                     height: "220dp"
-                    allow_stretch: True
+                    fit_mode: "cover"
 
-                # Content card
                 MDCard:
                     orientation: "vertical"
                     padding: ["24dp", "24dp", "24dp", "32dp"]
@@ -51,7 +49,6 @@
                     radius: [24, 24, 0, 0]
                     elevation: 0
 
-                    # Event title
                     MDLabel:
                         id: event_title
                         text: ""
@@ -62,7 +59,6 @@
                         size_hint_y: None
                         height: self.texture_size[1]
 
-                    # Status badge row
                     BoxLayout:
                         orientation: "horizontal"
                         size_hint_y: None
@@ -72,9 +68,9 @@
                         MDCard:
                             id: status_badge
                             size_hint: None, None
-                            size: "120dp", "28dp"
+                            size: "160dp", "28dp"
                             md_bg_color: 1, 0.42, 0, 0.2
-                            radius: [14]
+                            radius: [14, 14, 14, 14]
                             elevation: 0
                             padding: ["10dp", 0]
 
@@ -90,7 +86,6 @@
 
                         Widget:
 
-                    # Divider
                     Widget:
                         size_hint_y: None
                         height: "1dp"
@@ -101,7 +96,6 @@
                                 pos: self.pos
                                 size: self.size
 
-                    # Info rows
                     BoxLayout:
                         orientation: "vertical"
                         size_hint_y: None
@@ -130,9 +124,9 @@
                                     id: detail_date
                                     text: ""
                                     font_size: "14sp"
+                                    bold: True
                                     theme_text_color: "Custom"
                                     text_color: 1, 1, 1, 1
-                                    bold: True
 
                         BoxLayout:
                             orientation: "horizontal"
@@ -156,9 +150,9 @@
                                     id: detail_venue
                                     text: ""
                                     font_size: "14sp"
+                                    bold: True
                                     theme_text_color: "Custom"
                                     text_color: 1, 1, 1, 1
-                                    bold: True
 
                         BoxLayout:
                             orientation: "horizontal"
@@ -182,9 +176,9 @@
                                     id: detail_organizer
                                     text: ""
                                     font_size: "14sp"
+                                    bold: True
                                     theme_text_color: "Custom"
                                     text_color: 1, 1, 1, 1
-                                    bold: True
 
                         BoxLayout:
                             orientation: "horizontal"
@@ -208,11 +202,10 @@
                                     id: detail_deadline
                                     text: ""
                                     font_size: "14sp"
+                                    bold: True
                                     theme_text_color: "Custom"
                                     text_color: 1, 0.42, 0, 1
-                                    bold: True
 
-                    # Divider
                     Widget:
                         size_hint_y: None
                         height: "1dp"
@@ -223,7 +216,6 @@
                                 pos: self.pos
                                 size: self.size
 
-                    # About section
                     MDLabel:
                         text: "About this Event"
                         font_style: "Subtitle1"
@@ -247,18 +239,17 @@
                         size_hint_y: None
                         height: "24dp"
 
-                    # Register button / Already Registered badge
                     MDRaisedButton:
                         id: register_btn
                         text: "REGISTER NOW"
                         md_bg_color: app.theme_cls.primary_color
                         text_color: 1, 1, 1, 1
-                        elevation: 8
+                        elevation: 0
                         font_size: "16sp"
                         size_hint_x: 1
                         size_hint_y: None
                         height: "56dp"
-                        radius: [28]
+                        radius: [28, 28, 28, 28]
                         on_release: root.go_to_registration()
 
                     Widget:
