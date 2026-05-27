@@ -8,7 +8,7 @@ if defined _OLD_CODEPAGE (
     "%SystemRoot%\System32\chcp.com" 65001 > nul
 )
 
-set VIRTUAL_ENV=C:\Users\khanr\Desktop\android\college_event_app\venv
+set VIRTUAL_ENV=E:\MCA\Android\college_event_app\venv
 
 if not defined PROMPT set PROMPT=$P$G
 

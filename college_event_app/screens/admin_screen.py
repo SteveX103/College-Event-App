@@ -42,14 +42,16 @@ class AdminScreen(Screen):
 
     def load_admin_data(self):
         events = event_svc.get_all_events()
-        regs = event_svc.get_all_registrations()
-        conn = db_manager.get_connection()
-        users_count = len(conn.execute("SELECT id FROM users").fetchall())
+        regs   = event_svc.get_all_registrations()
+        conn   = db_manager.get_connection()
+        users_count   = len(conn.execute("SELECT id FROM users").fetchall())
+        checkins_count = db_manager.get_total_check_ins()
         conn.close()
 
-        self.ids.stat_events.text = str(len(events))
+        self.ids.stat_events.text        = str(len(events))
         self.ids.stat_registrations.text = str(len(regs))
-        self.ids.stat_users.text = str(users_count)
+        self.ids.stat_users.text         = str(users_count)
+        self.ids.stat_checkins.text      = str(checkins_count)
 
         self._render_events(events)
 
@@ -470,3 +472,7 @@ MDBoxLayout:
     def go_back(self):
         self.manager.transition.direction = "right"
         self.manager.current = "home"
+
+    def go_to_qr_scanner(self):
+        self.manager.transition.direction = "left"
+        self.manager.current = "qr_scanner"

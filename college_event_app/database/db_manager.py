@@ -68,6 +68,27 @@ def _create_tables(conn: sqlite3.Connection):
             registered_at TEXT    NOT NULL,
             UNIQUE(user_id, event_id)
         );
+
+        CREATE TABLE IF NOT EXISTS qr_codes (
+            id              INTEGER PRIMARY KEY AUTOINCREMENT,
+            registration_id INTEGER NOT NULL REFERENCES registrations(id) ON DELETE CASCADE,
+            user_id         INTEGER NOT NULL,
+            event_id        INTEGER NOT NULL,
+            token           TEXT    NOT NULL UNIQUE,
+            qr_image_path   TEXT    NOT NULL DEFAULT '',
+            created_at      TEXT    NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS check_ins (
+            id              INTEGER PRIMARY KEY AUTOINCREMENT,
+            qr_code_id      INTEGER NOT NULL REFERENCES qr_codes(id) ON DELETE CASCADE,
+            registration_id INTEGER NOT NULL,
+            user_id         INTEGER NOT NULL,
+            event_id        INTEGER NOT NULL,
+            checked_in_at   TEXT    NOT NULL,
+            checked_in_by   INTEGER NOT NULL,
+            UNIQUE(registration_id)
+        );
     """)
 
 
@@ -338,3 +359,153 @@ def get_all_registrations() -> list[dict]:
     ).fetchall()
     conn.close()
     return [dict(r) for r in rows]
+
+
+def get_registration_by_user_event(user_id: int, event_id: int) -> Optional[dict]:
+    conn = get_connection()
+    row = conn.execute(
+        "SELECT * FROM registrations WHERE user_id = ? AND event_id = ?",
+        (user_id, event_id),
+    ).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+# ─── QR Code CRUD ─────────────────────────────────────────────────────────────
+
+def create_qr_code(registration_id: int, user_id: int, event_id: int,
+                   token: str, qr_image_path: str) -> tuple[bool, str]:
+    try:
+        conn = get_connection()
+        conn.execute(
+            "INSERT OR IGNORE INTO qr_codes "
+            "(registration_id, user_id, event_id, token, qr_image_path, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (registration_id, user_id, event_id, token,
+             qr_image_path, datetime.now().isoformat()),
+        )
+        conn.commit()
+        conn.close()
+        return True, "QR code created."
+    except Exception as e:
+        return False, str(e)
+
+
+def get_qr_code_by_token(token: str) -> Optional[dict]:
+    conn = get_connection()
+    row = conn.execute(
+        "SELECT * FROM qr_codes WHERE token = ?", (token,)
+    ).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def get_qr_code_by_registration(registration_id: int) -> Optional[dict]:
+    conn = get_connection()
+    row = conn.execute(
+        "SELECT * FROM qr_codes WHERE registration_id = ?", (registration_id,)
+    ).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def get_user_qr_codes(user_id: int) -> list[dict]:
+    """Returns all QR codes for a user, joined with registration and event data."""
+    conn = get_connection()
+    rows = conn.execute(
+        """
+        SELECT q.id AS qr_id, q.registration_id, q.token, q.qr_image_path,
+               q.created_at AS qr_created_at,
+               r.department, r.registered_at,
+               e.id AS event_id, e.title AS event_title, e.date_time AS event_date,
+               e.venue AS event_venue, e.organizer, e.banner_path,
+               u.full_name, u.email,
+               CASE WHEN c.id IS NOT NULL THEN 1 ELSE 0 END AS is_checked_in,
+               c.checked_in_at
+        FROM qr_codes q
+        JOIN registrations r ON q.registration_id = r.id
+        JOIN events e ON q.event_id = e.id
+        JOIN users u ON q.user_id = u.id
+        LEFT JOIN check_ins c ON c.registration_id = q.registration_id
+        WHERE q.user_id = ?
+        ORDER BY e.date_time ASC
+        """,
+        (user_id,),
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+# ─── Check-In CRUD ────────────────────────────────────────────────────────────
+
+def create_check_in(qr_code_id: int, registration_id: int, user_id: int,
+                    event_id: int, admin_id: int) -> tuple[bool, str]:
+    try:
+        conn = get_connection()
+        conn.execute(
+            "INSERT INTO check_ins "
+            "(qr_code_id, registration_id, user_id, event_id, checked_in_at, checked_in_by) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (qr_code_id, registration_id, user_id, event_id,
+             datetime.now().isoformat(), admin_id),
+        )
+        conn.commit()
+        conn.close()
+        return True, "Check-in recorded."
+    except sqlite3.IntegrityError:
+        return False, "Already checked in."
+    except Exception as e:
+        return False, str(e)
+
+
+def is_checked_in(registration_id: int) -> bool:
+    conn = get_connection()
+    row = conn.execute(
+        "SELECT id FROM check_ins WHERE registration_id = ?",
+        (registration_id,),
+    ).fetchone()
+    conn.close()
+    return row is not None
+
+
+def get_checkin_info(registration_id: int) -> Optional[dict]:
+    """Returns check-in record joined with user + event data."""
+    conn = get_connection()
+    row = conn.execute(
+        """
+        SELECT c.checked_in_at, u.full_name, e.title AS event_title, r.department
+        FROM check_ins c
+        JOIN registrations r ON c.registration_id = r.id
+        JOIN users u ON c.user_id = u.id
+        JOIN events e ON c.event_id = e.id
+        WHERE c.registration_id = ?
+        """,
+        (registration_id,),
+    ).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def get_event_check_ins(event_id: int) -> list[dict]:
+    conn = get_connection()
+    rows = conn.execute(
+        """
+        SELECT c.id, c.checked_in_at, c.checked_in_by,
+               u.full_name, u.email, r.department
+        FROM check_ins c
+        JOIN users u ON c.user_id = u.id
+        JOIN registrations r ON c.registration_id = r.id
+        WHERE c.event_id = ?
+        ORDER BY c.checked_in_at DESC
+        """,
+        (event_id,),
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+def get_total_check_ins() -> int:
+    conn = get_connection()
+    row = conn.execute("SELECT COUNT(*) as cnt FROM check_ins").fetchone()
+    conn.close()
+    return row["cnt"] if row else 0

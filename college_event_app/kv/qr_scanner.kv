@@ -1,0 +1,260 @@
+#:kivy 2.0
+
+<QRScannerScreen>:
+    name: "qr_scanner"
+
+    canvas.before:
+        Color:
+            rgba: 0.071, 0.071, 0.071, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+    BoxLayout:
+        orientation: "vertical"
+
+        # ── Top Bar ───────────────────────────────────────────────────────────
+        MDTopAppBar:
+            title: "QR Entry Scanner"
+            left_action_items: [["arrow-left", lambda x: root.go_back()]]
+            right_action_items: [["refresh", lambda x: root.clear_result()]]
+            md_bg_color: 0.071, 0.071, 0.071, 1
+            specific_text_color: 1, 1, 1, 1
+            elevation: 0
+
+        ScrollView:
+            do_scroll_x: False
+            bar_width: 0
+
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                padding: ["16dp", "16dp", "16dp", "40dp"]
+                spacing: "16dp"
+
+                # ── Scanner Frame UI ─────────────────────────────────────────
+                MDCard:
+                    orientation: "vertical"
+                    md_bg_color: 0.12, 0.12, 0.12, 1
+                    radius: [16, 16, 16, 16]
+                    elevation: 0
+                    size_hint_y: None
+                    height: "220dp"
+                    padding: "16dp"
+
+                    BoxLayout:
+                        orientation: "vertical"
+                        spacing: "12dp"
+
+                        MDLabel:
+                            text: "📷  Scan Event Entry"
+                            halign: "center"
+                            font_style: "H6"
+                            bold: True
+                            theme_text_color: "Custom"
+                            text_color: 1, 1, 1, 1
+                            size_hint_y: None
+                            height: "28dp"
+
+                        MDLabel:
+                            text: "Enter Registration ID below to verify and check in a participant"
+                            halign: "center"
+                            font_style: "Body2"
+                            theme_text_color: "Custom"
+                            text_color: 0.6, 0.6, 0.6, 1
+                            size_hint_y: None
+                            height: "38dp"
+
+                        # Scanner viewfinder visual
+                        RelativeLayout:
+                            size_hint_y: None
+                            height: "90dp"
+
+                            canvas:
+                                Color:
+                                    rgba: 0.15, 0.15, 0.15, 1
+                                RoundedRectangle:
+                                    pos: self.pos
+                                    size: self.size
+                                    radius: [8, 8, 8, 8]
+                                # Corner brackets (orange)
+                                Color:
+                                    rgba: 1, 0.42, 0, 1
+                                # Top-left
+                                Line:
+                                    points: [self.x+8, self.y+self.height-8, self.x+8, self.y+self.height-30]
+                                    width: 3
+                                Line:
+                                    points: [self.x+8, self.y+self.height-8, self.x+30, self.y+self.height-8]
+                                    width: 3
+                                # Top-right
+                                Line:
+                                    points: [self.x+self.width-8, self.y+self.height-8, self.x+self.width-8, self.y+self.height-30]
+                                    width: 3
+                                Line:
+                                    points: [self.x+self.width-30, self.y+self.height-8, self.x+self.width-8, self.y+self.height-8]
+                                    width: 3
+                                # Bottom-left
+                                Line:
+                                    points: [self.x+8, self.y+8, self.x+8, self.y+30]
+                                    width: 3
+                                Line:
+                                    points: [self.x+8, self.y+8, self.x+30, self.y+8]
+                                    width: 3
+                                # Bottom-right
+                                Line:
+                                    points: [self.x+self.width-8, self.y+8, self.x+self.width-8, self.y+30]
+                                    width: 3
+                                Line:
+                                    points: [self.x+self.width-30, self.y+8, self.x+self.width-8, self.y+8]
+                                    width: 3
+
+                            MDLabel:
+                                text: "Point camera at QR code"
+                                halign: "center"
+                                valign: "middle"
+                                font_style: "Caption"
+                                theme_text_color: "Custom"
+                                text_color: 0.4, 0.4, 0.4, 1
+                                size: self.parent.size
+                                pos: self.parent.pos
+
+                # ── Manual Entry Section ─────────────────────────────────────
+                MDCard:
+                    orientation: "vertical"
+                    md_bg_color: 0.12, 0.12, 0.12, 1
+                    radius: [16, 16, 16, 16]
+                    elevation: 0
+                    size_hint_y: None
+                    height: "170dp"
+                    padding: ["16dp", "16dp", "16dp", "12dp"]
+                    spacing: "12dp"
+
+                    MDLabel:
+                        text: "Manual Entry"
+                        font_style: "Subtitle1"
+                        bold: True
+                        theme_text_color: "Custom"
+                        text_color: 1, 0.42, 0, 1
+                        size_hint_y: None
+                        height: "22dp"
+
+                    MDTextField:
+                        id: reg_id_field
+                        hint_text: "Registration ID (e.g. 5)"
+                        mode: "fill"
+                        fill_color: 0.18, 0.18, 0.18, 1
+                        input_filter: "int"
+                        size_hint_y: None
+                        height: "52dp"
+                        on_text_validate: root.verify_entry()
+
+                    MDRaisedButton:
+                        id: verify_btn
+                        text: "VERIFY & CHECK-IN"
+                        md_bg_color: 1, 0.42, 0, 1
+                        text_color: 1, 1, 1, 1
+                        elevation: 0
+                        size_hint: 1, None
+                        height: "48dp"
+                        radius: [10, 10, 10, 10]
+                        font_size: "14sp"
+                        on_release: root.verify_entry()
+
+                # ── Result Card ──────────────────────────────────────────────
+                MDCard:
+                    id: result_card
+                    orientation: "vertical"
+                    md_bg_color: 0.12, 0.12, 0.12, 1
+                    radius: [16, 16, 16, 16]
+                    elevation: 0
+                    size_hint_y: None
+                    height: "0dp"
+                    opacity: 0
+                    padding: ["16dp", "16dp"]
+                    spacing: "10dp"
+                    overflow: "hidden"
+
+                    MDLabel:
+                        id: result_status_icon
+                        text: ""
+                        halign: "center"
+                        font_size: "40sp"
+                        size_hint_y: None
+                        height: "52dp"
+
+                    MDLabel:
+                        id: result_title
+                        text: ""
+                        halign: "center"
+                        font_style: "H6"
+                        bold: True
+                        theme_text_color: "Custom"
+                        text_color: 1, 1, 1, 1
+                        size_hint_y: None
+                        height: self.texture_size[1]
+
+                    MDLabel:
+                        id: result_name
+                        text: ""
+                        halign: "center"
+                        font_style: "Subtitle1"
+                        theme_text_color: "Custom"
+                        text_color: 0.9, 0.9, 0.9, 1
+                        size_hint_y: None
+                        height: self.texture_size[1]
+
+                    MDLabel:
+                        id: result_event
+                        text: ""
+                        halign: "center"
+                        font_style: "Body2"
+                        theme_text_color: "Custom"
+                        text_color: 1, 0.42, 0, 1
+                        size_hint_y: None
+                        height: self.texture_size[1]
+
+                    MDLabel:
+                        id: result_dept
+                        text: ""
+                        halign: "center"
+                        font_style: "Caption"
+                        theme_text_color: "Custom"
+                        text_color: 0.7, 0.7, 0.7, 1
+                        size_hint_y: None
+                        height: self.texture_size[1]
+
+                    Widget:
+                        size_hint_y: None
+                        height: "8dp"
+
+                # ── Recent Check-ins Section ─────────────────────────────────
+                BoxLayout:
+                    id: recent_header
+                    orientation: "horizontal"
+                    size_hint_y: None
+                    height: "0dp"
+                    opacity: 0
+
+                    MDLabel:
+                        text: "Recent Check-ins"
+                        font_style: "Subtitle1"
+                        bold: True
+                        theme_text_color: "Custom"
+                        text_color: 1, 1, 1, 0.9
+
+                    MDLabel:
+                        id: recent_count
+                        text: ""
+                        halign: "right"
+                        font_style: "Caption"
+                        theme_text_color: "Custom"
+                        text_color: 0.6, 0.6, 0.6, 1
+
+                BoxLayout:
+                    id: recent_container
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: self.minimum_height
+                    spacing: "8dp"

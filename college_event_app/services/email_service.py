@@ -16,6 +16,9 @@ import logging
 from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from email.mime.image import MIMEImage
+from email.mime.base import MIMEBase
+from email import encoders
 
 import config
 
@@ -28,8 +31,18 @@ _EMAIL_LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)),
 
 # ─── HTML template ────────────────────────────────────────────────────────────
 
-def _build_html_body(user_name: str, event: dict) -> str:
+def _build_html_body(user_name: str, event: dict, qr_image_path: str = None) -> str:
     from utils.helpers import format_event_date, format_deadline
+    badge_section = ""
+    if qr_image_path and os.path.exists(qr_image_path):
+        badge_section = """
+        <div style="text-align:center;margin-top:24px;">
+          <p style="color:#B3B3B3;font-size:13px;margin-bottom:12px;">Your QR Entry Ticket — show this at the gate:</p>
+          <img src="cid:qr_code_image" alt="QR Code" width="180" height="180"
+               style="border:8px solid #fff;border-radius:12px;display:block;margin:0 auto;" />
+          <p style="color:#B3B3B3;font-size:12px;margin-top:10px;">Scan this QR code for event entry</p>
+        </div>
+        """
     return f"""
 <!DOCTYPE html>
 <html>
@@ -83,6 +96,7 @@ def _build_html_body(user_name: str, event: dict) -> str:
         <span class="badge">✅ Registration Confirmed</span>
       </div>
       <p>Please carry your college ID card to the event.</p>
+      {badge_section}
       <p style="color:#B3B3B3;font-size:13px;">See you there! 🚀</p>
     </div>
     <div class="footer">
@@ -96,11 +110,14 @@ def _build_html_body(user_name: str, event: dict) -> str:
 """
 
 
-def _build_message(to_email: str, user_name: str, event: dict) -> MIMEMultipart:
-    msg = MIMEMultipart("alternative")
+def _build_message(to_email: str, user_name: str, event: dict,
+                   qr_image_path: str = None) -> MIMEMultipart:
+    msg = MIMEMultipart("related")
     msg["Subject"] = f"✅ Registration Confirmed: {event.get('title', 'Event')}"
     msg["From"] = f"{config.SMTP_FROM_NAME} <{config.SMTP_USER}>"
     msg["To"] = to_email
+
+    alt = MIMEMultipart("alternative")
     plain = (
         f"Hi {user_name},\n\n"
         f"Your registration for '{event.get('title', '')}' is confirmed!\n\n"
@@ -110,8 +127,25 @@ def _build_message(to_email: str, user_name: str, event: dict) -> MIMEMultipart:
         f"Please carry your college ID card.\nSee you there!\n\n"
         f"— Techno India Group"
     )
-    msg.attach(MIMEText(plain, "plain", "utf-8"))
-    msg.attach(MIMEText(_build_html_body(user_name, event), "html", "utf-8"))
+    alt.attach(MIMEText(plain, "plain", "utf-8"))
+    alt.attach(MIMEText(_build_html_body(user_name, event, qr_image_path), "html", "utf-8"))
+    msg.attach(alt)
+
+    # Attach QR image as inline part
+    if qr_image_path and os.path.exists(qr_image_path):
+        try:
+            with open(qr_image_path, "rb") as qr_file:
+                qr_data = qr_file.read()
+            qr_part = MIMEImage(qr_data, _subtype="png")
+            qr_part.add_header("Content-ID", "<qr_code_image>")
+            qr_part.add_header(
+                "Content-Disposition", "inline",
+                filename=f"TIG_QR_Ticket.png"
+            )
+            msg.attach(qr_part)
+        except Exception as e:
+            logger.warning(f"Could not attach QR image: {e}")
+
     return msg
 
 
@@ -161,9 +195,9 @@ def _friendly_error(raw: str) -> str:
 # ─── Public API ───────────────────────────────────────────────────────────────
 
 def send_confirmation_email(to_email: str, user_name: str, event: dict,
-                             callback=None):
+                             qr_image_path: str = None, callback=None):
     """
-    Send registration confirmation email asynchronously.
+    Send registration confirmation email with optional QR code attachment.
     callback(success: bool, message: str) called when done.
     """
     if not config.SMTP_ENABLED:
@@ -185,7 +219,7 @@ def send_confirmation_email(to_email: str, user_name: str, event: dict,
         smtp_user = config.SMTP_USER.strip()
         smtp_pass = config.SMTP_PASSWORD.replace(" ", "").strip()
 
-        msg = _build_message(to_email, user_name, event)
+        msg = _build_message(to_email, user_name, event, qr_image_path)
         errors = []
 
         # ── Attempt 1: STARTTLS on port 587 ────────────────────────────────

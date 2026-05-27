@@ -1,0 +1,115 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:          # allow manual trigger from GitHub UI
+
+jobs:
+  build-apk:
+    name: Build Debug APK (Buildozer)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+
+    steps:
+      # ── 1. Checkout source ──────────────────────────────────────────────────
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ── 2. Set up Python ────────────────────────────────────────────────────
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # ── 3. Cache Buildozer global dir (~/.buildozer) ────────────────────────
+      - name: Cache Buildozer global directory
+        uses: actions/cache@v4
+        with:
+          path: ~/.buildozer
+          key: ${{ runner.os }}-buildozer-${{ hashFiles('buildozer.spec') }}
+          restore-keys: |
+            ${{ runner.os }}-buildozer-
+
+      # ── 4. Cache .buildozer local build dir ─────────────────────────────────
+      - name: Cache local .buildozer directory
+        uses: actions/cache@v4
+        with:
+          path: .buildozer
+          key: ${{ runner.os }}-local-buildozer-${{ hashFiles('buildozer.spec') }}
+          restore-keys: |
+            ${{ runner.os }}-local-buildozer-
+
+      # ── 5. Install OS dependencies ──────────────────────────────────────────
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            git zip unzip \
+            python3-pip \
+            autoconf automake libtool \
+            pkg-config \
+            zlib1g-dev \
+            libncurses5-dev \
+            libncursesw5-dev \
+            libtinfo5 \
+            cmake \
+            libffi-dev \
+            libssl-dev \
+            openjdk-17-jdk \
+            ccache \
+            lld
+
+      # ── 6. Set JAVA_HOME ────────────────────────────────────────────────────
+      - name: Configure Java 17
+        run: |
+          echo "JAVA_HOME=$(dirname $(dirname $(readlink -f $(which java))))" >> $GITHUB_ENV
+          java -version
+
+      # ── 7. Install Python build tools ───────────────────────────────────────
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip wheel setuptools
+          pip install buildozer cython==0.29.37
+
+      # ── 8. Make assets/qr_codes directory (required at runtime) ────────────
+      - name: Ensure asset directories exist
+        run: |
+          mkdir -p assets/qr_codes
+          mkdir -p assets/images
+          touch assets/qr_codes/.gitkeep
+
+      # ── 9. Accept Android SDK licenses ─────────────────────────────────────
+      - name: Accept Android SDK licenses
+        run: |
+          mkdir -p ~/.android
+          touch ~/.android/repositories.cfg
+          yes | buildozer android debug 2>&1 || true   # pre-run to download SDK
+        continue-on-error: true
+
+      # ── 10. Build Debug APK ─────────────────────────────────────────────────
+      - name: Build APK (Debug)
+        run: |
+          buildozer -v android debug 2>&1 | tee build.log
+        env:
+          ANDROID_HOME: ~/.buildozer/android/platform/android-sdk
+
+      # ── 11. Upload APK as artifact ──────────────────────────────────────────
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: college-event-app-debug
+          path: bin/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      # ── 12. Upload build log on failure ─────────────────────────────────────
+      - name: Upload build log (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          retention-days: 7

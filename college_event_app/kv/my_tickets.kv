@@ -1,0 +1,84 @@
+#:kivy 2.0
+#:import Animation kivy.animation.Animation
+
+<MyTicketsScreen>:
+    name: "my_tickets"
+
+    canvas.before:
+        Color:
+            rgba: 0.071, 0.071, 0.071, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+    BoxLayout:
+        orientation: "vertical"
+
+        # ── Top App Bar ───────────────────────────────────────────────────────
+        MDTopAppBar:
+            id: toolbar
+            title: "My Tickets"
+            left_action_items: [["arrow-left", lambda x: root.go_back()]]
+            md_bg_color: 0.071, 0.071, 0.071, 1
+            specific_text_color: 1, 1, 1, 1
+            elevation: 0
+
+        # ── Content ───────────────────────────────────────────────────────────
+        ScrollView:
+            id: scroll_view
+            do_scroll_x: False
+            bar_width: 0
+
+            BoxLayout:
+                id: tickets_container
+                orientation: "vertical"
+                padding: ["16dp", "12dp", "16dp", "40dp"]
+                spacing: "20dp"
+                size_hint_y: None
+                height: self.minimum_height
+
+                # Empty state (shown when no tickets)
+                BoxLayout:
+                    id: empty_box
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: "0dp"
+                    opacity: 0
+                    spacing: "16dp"
+                    padding: ["0dp", "60dp"]
+
+                    MDIcon:
+                        icon: "ticket-outline"
+                        halign: "center"
+                        theme_text_color: "Custom"
+                        text_color: 0.3, 0.3, 0.3, 1
+                        font_size: "72sp"
+
+                    MDLabel:
+                        text: "No Tickets Yet"
+                        halign: "center"
+                        font_style: "H6"
+                        bold: True
+                        theme_text_color: "Custom"
+                        text_color: 0.5, 0.5, 0.5, 1
+                        size_hint_y: None
+                        height: self.texture_size[1]
+
+                    MDLabel:
+                        text: "Register for events to get your QR entry tickets"
+                        halign: "center"
+                        font_style: "Body2"
+                        theme_text_color: "Custom"
+                        text_color: 0.4, 0.4, 0.4, 1
+                        size_hint_y: None
+                        height: self.texture_size[1]
+
+                    MDRaisedButton:
+                        text: "BROWSE EVENTS"
+                        md_bg_color: 1, 0.42, 0, 1
+                        text_color: 1, 1, 1, 1
+                        elevation: 0
+                        size_hint: None, None
+                        size: "200dp", "44dp"
+                        pos_hint: {"center_x": 0.5}
+                        on_release: root.go_to_home()

@@ -38,3 +38,53 @@
   Event   : Inter-College Sports Day
   Date    : 2026-07-05T08:00:16.029241
   Errors  : Cannot create graphics instruction outside the main Kivy thread | Cannot create graphics instruction outside the main Kivy thread
+
+[2026-05-20 04:18:37] SENT
+  To      : debojyotikhanra1@gmail.com
+  Name    : Avishek Bannerjee
+  Event   : Annual Tech Talk Series
+  Date    : 2026-07-12T11:00:16.029241
+
+[2026-05-20 04:18:42] SENT
+  To      : debojyotikhanra1@gmail.com
+  Name    : Avishek Bannerjee
+  Event   : Annual Tech Talk Series
+  Date    : 2026-07-12T11:00:16.029241
+
+[2026-05-20 04:18:42] FAILED
+  To      : debojyotikhanra1@gmail.com
+  Name    : Avishek Bannerjee
+  Event   : Annual Tech Talk Series
+  Date    : 2026-07-12T11:00:16.029241
+  Errors  : Cannot create graphics instruction outside the main Kivy thread | Cannot create graphics instruction outside the main Kivy thread
+
+[2026-05-20 11:58:11] FAILED
+  To      : pratyushbiswas103@gmail.com
+  Name    : Pratyush
+  Event   : AI/ML Workshop 2026
+  Date    : 2026-06-28T09:30:16.029241
+  Errors  : Connection unexpectedly closed: The read operation timed out | Connection unexpectedly closed
+
+[2026-05-22 16:46:43] SENT
+  To      : aishanibhattacharya@gmail.com
+  Name    : Aishani
+  Event   : AI/ML Workshop 2026
+  Date    : 2026-06-28T09:30:16.029241
+
+[2026-05-27 20:23:49] SENT
+  To      : sujatasingha3966@gmail.com
+  Name    : Sujata Singha
+  Event   : CodeStorm Hackathon 2026
+  Date    : 2026-06-14T09:00
+
+[2026-05-27 20:25:40] SENT
+  To      : sujatasingha3966@gmail.com
+  Name    : Sujata Singha
+  Event   : Annual Tech Talk Series
+  Date    : 2026-07-12T11:00:16.029241
+
+[2026-05-27 20:39:11] SENT
+  To      : sujatasingha3966@gmail.com
+  Name    : Sujata Singha
+  Event   : Major
+  Date    : 2026-05-31T12:00

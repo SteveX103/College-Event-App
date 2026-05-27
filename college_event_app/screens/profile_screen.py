@@ -192,3 +192,7 @@ class ProfileScreen(Screen):
 
     def go_to_home(self):
         self.go_back()
+
+    def go_to_tickets(self):
+        self.manager.transition.direction = "left"
+        self.manager.current = "my_tickets"

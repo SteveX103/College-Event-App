@@ -163,15 +163,29 @@
                         radius: [23, 23, 23, 23]
                         on_release: root.save_profile()
 
-                # Registered events heading
-                MDLabel:
-                    text: "My Registered Events"
-                    font_style: "H6"
-                    bold: True
-                    theme_text_color: "Custom"
-                    text_color: 1, 1, 1, 1
+                # Registered events heading + My Tickets button
+                BoxLayout:
+                    orientation: "horizontal"
                     size_hint_y: None
-                    height: self.texture_size[1]
+                    height: "36dp"
+
+                    MDLabel:
+                        text: "My Registered Events"
+                        font_style: "H6"
+                        bold: True
+                        theme_text_color: "Custom"
+                        text_color: 1, 1, 1, 1
+
+                    MDRaisedButton:
+                        text: "🎫 MY TICKETS"
+                        md_bg_color: 1, 0.42, 0, 1
+                        text_color: 1, 1, 1, 1
+                        elevation: 0
+                        font_size: "11sp"
+                        size_hint: None, None
+                        size: "120dp", "32dp"
+                        radius: [16, 16, 16, 16]
+                        on_release: root.go_to_tickets()
 
                 BoxLayout:
                     id: reg_events_container

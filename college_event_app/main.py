@@ -40,6 +40,8 @@ _KV_FILES = [
     "register_event.kv",
     "profile.kv",
     "admin.kv",
+    "my_tickets.kv",
+    "qr_scanner.kv",
 ]
 
 for kv_file in _KV_FILES:
@@ -54,6 +56,8 @@ from screens.event_detail_screen import EventDetailScreen
 from screens.register_event_screen import RegisterEventScreen
 from screens.profile_screen import ProfileScreen
 from screens.admin_screen import AdminScreen
+from screens.my_tickets_screen import MyTicketsScreen
+from screens.qr_scanner_screen import QRScannerScreen
 from components.custom_widgets import InfoRow, AvatarCircle  # registers KV rules
 
 
@@ -91,6 +95,8 @@ class CollegeEventApp(MDApp):
         sm.add_widget(RegisterEventScreen(name="register_event"))
         sm.add_widget(ProfileScreen(name="profile"))
         sm.add_widget(AdminScreen(name="admin"))
+        sm.add_widget(MyTicketsScreen(name="my_tickets"))
+        sm.add_widget(QRScannerScreen(name="qr_scanner"))
 
         sm.current = "splash"
         return sm
